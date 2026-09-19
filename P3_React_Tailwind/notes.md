@@ -912,3 +912,346 @@ Matlab: Yahan function call ho raha hai attach! Browser ko bola ke jab bhi user 
   Jab user scroll karta hai, toh useEffect dobara nahi chalta. Balki woh security guard (handlescroll function) chalta hai jo humne browser ko diya tha. Woh har scroll par check karta hai ke user 300px se neeche gaya ya nahi.
   * **3. Return (Cleanup) Ko Kaise Pata Chalta Hai?**
   React ke paas memory hoti hai. Jab useEffect pehli dafa chala tha, toh React ne yeh return () => ... wala function (cleanup) chalaya nahi tha, balki apni pocket me sambhal kar rakh liya tha.React ko pata hota hai ke: "Jab bhi yeh component screen se gayab (unmount) hoga, maine apni pocket se yeh cleanup function nikal kar chala dena hai."
+
+# Background Animation NOTES 
+## CANVAS CREATION SNIPPET 1 with skeleton
+```
+"use client"
+import React, {useEffect,useRef} from "react";
+
+function practise_animate(){
+    //1 canvas ko pkrna chimti ref sy
+    const canvasRef = useRef(null);
+
+    useEffect(()=>{
+        // 2. control room
+        const canvas = canvasRef.current;
+        if(!canvas) return;
+        const ctx= canvas.getContext("2d");
+        if(!ctx) return;
+        
+        // 3. cleanup function 
+        return()=>{
+            
+        }
+    },[]);
+
+
+    return(
+      <canvas ref={canvasRef}
+       className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      >
+
+      </canvas>   
+    )
+}
+
+export default practise_animate;
+
+```
+### MOUSE SNIPPET 2  TRACKING 
+detail on notes of pages  ye use effect ke andr ayga 
+```
+    // 1. Mouse ki state (Data save karne ka dabba)
+    const mouse = {
+      x: -1000,
+      y: -1000,
+      targetX: -1000,
+      targetY: -1000,
+      active: false,
+    };
+
+    // 2. Mouse Move Hone Par: Canvas ke mutabiq coordinates nikalna takybher screen or canva ke coordinate align hogy
+    const handleMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.targetX = e.clientX - rect.left;
+      mouse.targetY = e.clientY - rect.top;
+      mouse.active = true;
+    };
+
+    // 3. Mouse Screen Se Baahir Jane Par: Reset karna
+    const handleMouseLeave = () => {
+      mouse.active = false;
+      mouse.targetX = -1000;
+      mouse.targetY = -1000;
+    };
+
+    // 4. Mobile Screen Par Touch Track Karna
+    const handleTouchMove = (e) => {
+      if (e.touches.length > 0) { // ek finger ha ye multiple fingers ha 
+        const rect = canvas.getBoundingClientRect();
+        mouse.targetX = e.touches[0].clientX - rect.left;
+        mouse.targetY = e.touches[0].clientY - rect.top;
+        mouse.active = true;
+      }
+    };
+
+    // 5. Browser Events standard tracking start karna
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseleave", handleMouseLeave);
+    
+    // clean up function  ha 
+      return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("touchmove", handleTouchMove);
+    };
+
+```
+### 📦 Snippet 3: The Smart Canvas Resizer and Resolution adjusment
+ye useEffect ka andr ayga isky nechy
+**canvas resolution adjusting ke lia**
+mtlb phly andr ki resolution set ki , phr bahar ki width  set ki lkn andr ki element brushing sy blurring mtlb smooth nai hoti is liya paint brush ko andr ke hisab pixl sy adjust kia hmny hha 
+```
+    // 1. Resolution aur dimensions track karne ke liye variables
+    let width = 0;
+    let height = 0;
+    let dpr = 1; // Device Pixel Ratio for safety when program runs at start
+
+    // 2. Resize function jo screen ke pixels ko auto-adjust karega
+    const resize = () => {
+      if (!canvas.parentElement) return;
+
+      // Canvas ke parent container (div/section) ka size naapna
+      width = canvas.parentElement.clientWidth; // agr full scroll bar window browser screen chy to inner.width use kro jo dosry file me hint ha
+      height = canvas.parentElement.clientHeight;
+      
+      // Screen ki screen quality (pixel density) naapna
+      dpr = window.devicePixelRatio || 1;  // Browser run-time par real screen quality se value auto-update karna  future ke lia.
+
+      // Sharpness Fix: Canvas ke andar ke actual pixels barhana
+      canvas.width = width * dpr; // yahan multiply na kry to drawing blurry ho jati  ,pixel achy hpgaty ha 4k devices ke lia 
+      // inner resolutionn ha ye browser screen ki 
+      canvas.height = height * dpr;
+
+      // CSS display size ko fix rakhna ye screen canvas ki outer size ha   
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      // Paintbrush (ctx) ko scale karna taake drawing ultra-sharp ho
+      ctx.scale(dpr, dpr); // screen sqeuze ya bry hoony pr scale rhy, 500px ke hisab sy 250px na kry blky 500px pr draw kry ,ye mltiply krta ha  usy pixels me paint krta ha
+    };
+
+
+    // isy phly animation array packet bny gy
+    // 4. Engine ke chalne ka global time counter variable
+    let time = 0;
+    let animationFrameId;
+
+    const render = () => {
+      time += 1;
+
+      // Mouse standard smoothing (Lerp effect)
+      mouse.x += (mouse.targetX - mouse.x) * 0.1;
+      mouse.y += (mouse.targetY - mouse.y) * 0.1;
+       
+        // const lineAlpha = (1 - dist / 130) * 0.15;
+          
+      // ERASER: Purani drawing ko bilkul saaf karna
+      ctx.clearRect(0, 0, width, height);
+
+       
+      // yha pr for loop sy 60fps rendering hogy  array packet ki ctx brush ke sath
+
+
+
+       // Engine ko batana ke agla frame dobara run kare
+       animationFrameId = requestAnimationFrame(render);
+    }
+    // 1. Main Render Function (Jo 1 second mein 60 dafa chalega)
+    // 3. Pehli dafa auto-run karna aur window par listener lagana
+    resize();
+    window.addEventListener("resize", resize);
+    render();
+    return()=>{
+            window.removeEventListener("mousemove",handleMouseMove)
+            window.removeEventListener("mouseleave",handleMouseLeave)
+            window.removeEventListener("touchmove",handleTouchMove)
+            window.removeEventListener("resize",resize)
+            cancelAnimationFrame(animationFrameId)
+        }
+
+```
+## ANimataion creation and running 
+for smooth animation , always for loop ke andr hoga 
+### animation pack 1 mouse 
+render ke andr mouse lerping ke nechy
+```
+// 3. Mouse Se Target Tak Line Draw Karna
+  ctx.beginPath();
+  ctx.moveTo(mouse.x, mouse.y);
+  ctx.lineTo(mouse.targetX, mouse.targetY);
+  ctx.strokeStyle = `rgba(107, 237, 14, 1)`; // Direct clean RGBA color
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+```
+### paint brush 1
+line draw krna bss 
+```
+ const lineAlpha = (1 - dist / 130) * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(n2.x, n2.y);
+           // Fix 2: Backticks Ke Sath Safe RGBA Syntax
+            ctx.strokeStyle = `rgba(107, 237, 14, ${lineAlpha})`;
+            ctx.lineWidth = 48;
+            ctx.stroke();
+```
+### paint brush 2 
+circle draw krna 
+```
+// Single Node Point Draw Karna
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 5);
+        ctx.fillStyle = `${n.color}0.7)`;
+        ctx.fill();
+```
+### The dots  array  packet  when dots need in the background everywhere .
+array packet object bnaya (jo screen par everywhere spread hoga) .lkn phly variable declares kr kitny. variables and array packets always render ke function ke baher hoga h
+ chy 
+**varible setup**
+```
+const threadsCount = 18;
+const threadColors = [
+    "rgba(99, 102, 241, ",  // Indigo
+    "rgba(6, 182, 212, ",   // Cyan
+    "rgba(139, 92, 246, ",  // Violet
+    "rgba(59, 130, 246, "   // Blue
+];
+```
+**array object packet**
+array packet render function ke baher hoga 
+```
+ 3. Loop chala kar 35 Floating Dots (Nodes) ka data dabba banana
+    const nodeCount = 35;
+    const nodes = Array.from({ length: nodeCount }).map(() => ({
+      x: Math.random() * (width || 800),        // Screen par random X jagah
+      y: Math.random() * (height || 600),       // Screen par random Y jagah
+      vx: (Math.random() - 0.5) * 0.5,          // Left ya right ghoomne ki random speed
+      vy: (Math.random() - 0.5) * 0.5,          // Upar ya neeche ghoomne ki random speed
+      radius: 1.5 + Math.random() * 2,          // Dot ka size (chota-bada)
+      color: threadColors[Math.floor(Math.random() * threadColors.length)],
+    }));
+```
+**summary**
+2. Part A: Floating Dots (nodes) Ka Data
+- Yeh snippet screen par floating dots (nodes) ke 35 objects banata hai. Har dot ka profile yeh hota hai:
+* x: Math.random() * (width || 800): Screen ki width ke andar random $X$-position.
+* y: Math.random() * (height || 600): Screen ki height ke andar random $Y$-position.
+* vx: (Math.random() - 0.5) * 0.5: Velocity ($X$-axis ki speed). 
+* Math.random() - 0.5 isliye kiya taake answer positive (right side) ya negative (left side) dono me aa sake.
+* vy: (Math.random() - 0.5) * 0.5: Velocity ($Y$-axis ki speed—upar ya neeche move karne ke liye).
+* radius: Dot kitna bada dikhega ($1.5\text{px}$ se $3.5\text{px}$).
+* color: threadColors array mein se random color pick karta hai.
+**render function me for loop se draw hoga**
+ye for loop ek dfa chly gy sirf nodes points ko phlana ke lia agr engine stop howa  , bar bar ye animateframeengine sy chly ga agr wo stop na kry to .jb tak engine chly ga 
+```
+// ==========================================
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx; // X position badalna
+        n.y += n.vy; // Y position badalna
+           // Wall Bounce System (Deewar se takra kar wapas aana)
+        if (n.x < 0 || n.x > width) n.vx *= -1;
+        if (n.y < 0 || n.y > height) n.vy *= -1;
+       
+        // Auto Connection Line Check (Nested Loop)
+        for (let j = i + 1; j < nodes.length; j++) {
+          const n2 = nodes[j];
+          //phly node point sy dosry node point tk ka distance 
+          const dx = n.x - n2.x;
+          const dy = n.y - n2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy); // Distance Formulla
+
+          // Agar faasla 130px se kam hai toh line khincho
+          if (dist < 130) {
+            const lineAlpha = (1 - dist / 130) * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(n2.x, n2.y);
+           // Fix 2: Backticks Ke Sath Safe RGBA Syntax
+            ctx.strokeStyle = `rgba(107, 237, 14, ${lineAlpha})`;
+            ctx.lineWidth = 48;
+            ctx.stroke();
+          }
+          
+          
+        }}
+```
+
+
+### Snippet 4: the waves and Dot most Important 
+1. Array.from({ length: 35 }).map(...) Yeh Kya Naya Syntax Hai?
+Aap ne shayad traditional for loop dekha hoga:
+
+Naye modern JavaScript mein Array.from({ length: 35 }).map(...) ka matlab hota hai:
+
+"Khaali 35 dabbe (Array) banao aur .map() ke zariye har dabbe mein aik unique object daal do."
+
+- **Canvas Wave Data (Notes)**
+- **Data Object Setup:**
+
+- **yRatio & phase:** Screen par wave ki position (jagah) aur starting angle set karte hain taake 18 lines ek doosre ke upar overlap na hoon.
+
+- **amplitude, pulsePos & pulseSpeed:** Wave ki height (gehrai) aur uske upar sliding glowing dot ki location/speed customize karte hain.
+
+
+**wavy lines setup**
+- yRatio (Vertical Spacing / Position):
+* Code: 0.15 + (i / threadsCount) * 0.7
+* Kaam: Is mein i (index $0$ se $17$) use ho raha hai. Yeh 18 lines ko screen par upar se neeche barabar gap mein set karta hai ($15\%$ height se $85\%$ height tak). Agar yeh nahi karenge, toh saari 18 lines screen ke bilkul center mein aik doosre ke upar chhip jayengi.
+- amplitude (Wave Ki Ounchai / Peak):
+* Code: 25 + Math.random() * 35
+* Kaam: Sine wave ka pahad (peak) kitna ooncha ya gehra banega ($25\text{px}$ se $60\text{px}$ tak).
+- pulsePos & pulseSpeed (Glow Dot Motion):
+* pulsePos ($0$ se $1$): Wave ki line ke upar aik bright chamakne wala glowing dot (pulse) travel karta hai. Yeh batata hai ke woh dot abhi line ke kis hisse par hai ($0.5$ matlab line ke theek center mein).
+* pulseSpeed: Woh glowing dot line ke upar kitni speed se left-to-right travel karega.
+```
+ // 2. Loop chala kar 18 Waves ke alag-alag data dabbe banana
+    const threads = Array.from({ length: threadsCount }).map((_, i) => ({
+      yRatio: 0.15 + (i / threadsCount) * 0.7, // Wave screen par upar hogi ya neeche?
+      amplitude: 25 + Math.random() * 35,       // Wave ki height (kitna uncha koodegi)
+      frequency: 0.003 + Math.random() * 0.004, // Wave ki chorai (kitni siri-siri hogi)
+      speed: 0.008 + Math.random() * 0.012,     // Wave ke chalne ki raftar
+      phase: Math.random() * Math.PI * 2,       // Wave ki starting point angle
+      color: threadColors[i % threadColors.length], // Array mein se match karta color
+      alpha: 0.15 + Math.random() * 0.25,       // Wave ka dundhla-pan (Opacity)
+      thickness: 1.2 + Math.random() * 1.5,     // Wave ki deewar ki motai
+      pulsePos: Math.random(),                  // Wave par chamakne wale dot ki jagah
+      pulseSpeed: 0.002 + Math.random() * 0.004,// Us chamakne wale dot ki speed
+    }));
+```
+2. Part A: Floating Dots (nodes) Ka Data
+- Yeh snippet screen par floating dots (nodes) ke 35 objects banata hai. Har dot ka profile yeh hota hai:
+* x: Math.random() * (width || 800): Screen ki width ke andar random $X$-position.
+* y: Math.random() * (height || 600): Screen ki height ke andar random $Y$-position.
+* vx: (Math.random() - 0.5) * 0.5: Velocity ($X$-axis ki speed). 
+* Math.random() - 0.5 isliye kiya taake answer positive (right side) ya negative (left side) dono me aa sake.
+* vy: (Math.random() - 0.5) * 0.5: Velocity ($Y$-axis ki speed—upar ya neeche move karne ke liye).
+* radius: Dot kitna bada dikhega ($1.5\text{px}$ se $3.5\text{px}$).
+* color: threadColors array mein se random color pick karta hai.
+```
+ // 3. Loop chala kar 35 Floating Dots (Nodes) ka data dabba banana
+    const nodeCount = 35;
+    const nodes = Array.from({ length: nodeCount }).map(() => ({
+      x: Math.random() * (width || 800),        // Screen par random X jagah
+      y: Math.random() * (height || 600),       // Screen par random Y jagah
+      vx: (Math.random() - 0.5) * 0.5,          // Left ya right ghoomne ki random speed
+      vy: (Math.random() - 0.5) * 0.5,          // Upar ya neeche ghoomne ki random speed
+      radius: 1.5 + Math.random() * 2,          // Dot ka size (chota-bada)
+      color: threadColors[Math.floor(Math.random() * threadColors.length)],
+    }));
+
+    // 4. Engine ke chalne ka global time counter variable
+    let time = 0;
+```
+4. Part C: Global Time (let time = 0;)
+let time = 0; animation engine ka Clock / Heartbeat Counter hai.
+
+Render loop jab har millisecond chalega, toh time += 0.01 hoga. Pure trigonometry/physics engine (Math.sin(x + time)) ko smooth aage badhane ke liye yeh time variable use hota hai.
+### snippet 4 Render engine
+- ** Yeh calculation har frame par baar baar (60 FPS par per second 60 dafa) multiply aur run hoti hai. Ek dafa nahi hoti, isi waja se smoothing aati hai.
+- **Loop Execution:** Animation loop (requestAnimationFrame) har second 60 times chalta hai, isliye yeh line har millisecond baad naye gap par calculate hoti hai.
+- **Dynamic Distance:** Formula (targetX - mouse.x) dono locations ke darmian ka remaining distance (baqi fasla) nikalta hai.
+- **$10\%$ Step:** Multiplying by 0.1 ka matlab hai ke har frame par bacha hua fasla $10\%$ kam hota hai ($90\% \rightarrow 81\% \rightarrow 72.9\% \dots$).
+- **Fluid Easing:** Shuru me gap bada hota hai toh speed tez hoti hai, target ke qareeb aate hi gap chota hota hai toh movement aaste ho kar smooth stop leti hai.
