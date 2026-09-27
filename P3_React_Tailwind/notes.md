@@ -954,9 +954,9 @@ detail on notes of pages  ye use effect ke andr ayga
 ```
     // 1. Mouse ki state (Data save karne ka dabba)
     const mouse = {
-      x: -1000,
+      x: -1000, //starting point
       y: -1000,
-      targetX: -1000,
+      targetX: -1000, //ending point 
       targetY: -1000,
       active: false,
     };
@@ -1045,7 +1045,7 @@ mtlb phly andr ki resolution set ki , phr bahar ki width  set ki lkn andr ki ele
       mouse.x += (mouse.targetX - mouse.x) * 0.1;
       mouse.y += (mouse.targetY - mouse.y) * 0.1;
        
-        // const lineAlpha = (1 - dist / 130) * 0.15;
+        // const lineAlpha = (1 - dist / 130) * 0.15; // alpha rgba color ka formula ha
           
       // ERASER: Purani drawing ko bilkul saaf karna
       ctx.clearRect(0, 0, width, height);
@@ -1055,7 +1055,7 @@ mtlb phly andr ki resolution set ki , phr bahar ki width  set ki lkn andr ki ele
 
 
 
-       // Engine ko batana ke agla frame dobara run kare
+       // Engine ko batana ke agla frame dobara run kare 60fps
        animationFrameId = requestAnimationFrame(render);
     }
     // 1. Main Render Function (Jo 1 second mein 60 dafa chalega)
@@ -1073,7 +1073,7 @@ mtlb phly andr ki resolution set ki , phr bahar ki width  set ki lkn andr ki ele
 
 ```
 ## ANimataion creation and running 
-for smooth animation , always for loop ke andr hoga 
+for smooth animation , always (for loop  one time no. of objects) then repeat by animationframe 60fps ke andr hoga 
 ### animation pack 1 mouse 
 render ke andr mouse lerping ke nechy
 ```
@@ -1084,6 +1084,56 @@ render ke andr mouse lerping ke nechy
   ctx.strokeStyle = `rgba(107, 237, 14, 1)`; // Direct clean RGBA color
   ctx.lineWidth = 1.5;
   ctx.stroke();
+```
+
+### animaton pack 2 mouse
+mouse sy  connect kry dots ko kistrah bhgana ha 
+
+to sb sy phly ye kro
+// sb khuch render ke andr hoga  phla loop ke bad ye snippet dalna 
+```
+// Mouse Repulsion & Connection logic
+        if (mouse.active) {
+          const dx = mouse.x - n.x;
+          const dy = mouse.y - n.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          // Agar mouse node ke paas ho (150px ke andar)
+          if (dist < 150) {
+            // 1. Mouse se Node tak line draw karo
+            const lineAlpha = (1 - dist / 150) * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(6, 182, 212, ${lineAlpha})`; // Cyan connection line
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 2. Mouse ke hilne se nodes ko push karna (Interactive Physics)
+            const force = (150 - dist) * 0.02;
+            const angle = Math.atan2(dy, dx);
+            n.x -= Math.cos(angle) * force;
+            n.y -= Math.sin(angle) * force;
+          }}
+```
+phr is ky bad dosra loop same rhy ga pr mouse cursor ring bna dena 
+```
+// Position update
+        n.x += n.vx;
+        n.y += n.vy;
+
+        // Wall Bounce System (Deewar se takra kar wapas aana)
+        if (n.x < 0 || n.x > width) n.vx *= -1;
+        if (n.y < 0 || n.y > height) n.vy *= -1;
+// dosra loop start hoga or isky bad ring wala snippet looop ke bhaer , baki sb khuch same rhy ga ...
+ // Mouse Cursor Ring Effect
+      if (mouse.active) {
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(6, 182, 212, 0.6)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
 ```
 ### paint brush 1
 line draw krna bss 
@@ -1221,37 +1271,61 @@ Naye modern JavaScript mein Array.from({ length: 35 }).map(...) ka matlab hota h
       pulseSpeed: 0.002 + Math.random() * 0.004,// Us chamakne wale dot ki speed
     }));
 ```
-2. Part A: Floating Dots (nodes) Ka Data
-- Yeh snippet screen par floating dots (nodes) ke 35 objects banata hai. Har dot ka profile yeh hota hai:
-* x: Math.random() * (width || 800): Screen ki width ke andar random $X$-position.
-* y: Math.random() * (height || 600): Screen ki height ke andar random $Y$-position.
-* vx: (Math.random() - 0.5) * 0.5: Velocity ($X$-axis ki speed). 
-* Math.random() - 0.5 isliye kiya taake answer positive (right side) ya negative (left side) dono me aa sake.
-* vy: (Math.random() - 0.5) * 0.5: Velocity ($Y$-axis ki speed—upar ya neeche move karne ke liye).
-* radius: Dot kitna bada dikhega ($1.5\text{px}$ se $3.5\text{px}$).
-* color: threadColors array mein se random color pick karta hai.
+Wae ka packet chlany ke lia or sath uska mathematical calcualtions 
 ```
- // 3. Loop chala kar 35 Floating Dots (Nodes) ka data dabba banana
-    const nodeCount = 35;
-    const nodes = Array.from({ length: nodeCount }).map(() => ({
-      x: Math.random() * (width || 800),        // Screen par random X jagah
-      y: Math.random() * (height || 600),       // Screen par random Y jagah
-      vx: (Math.random() - 0.5) * 0.5,          // Left ya right ghoomne ki random speed
-      vy: (Math.random() - 0.5) * 0.5,          // Upar ya neeche ghoomne ki random speed
-      radius: 1.5 + Math.random() * 2,          // Dot ka size (chota-bada)
-      color: threadColors[Math.floor(Math.random() * threadColors.length)],
-    }));
+threads.forEach((t) => {
+        t.phase += t.speed; // Wave ko aage chalane ke liye phase barhana
+        t.pulsePos = (t.pulsePos + t.pulseSpeed) % 1; // Pulse dot ki position move karna
 
-    // 4. Engine ke chalne ka global time counter variable
-    let time = 0;
+        const points = [];
+        const baseY = height * t.yRatio;
+        const segmentCount = 50; // Wave ko 50 tukdon mein todna smooth banane ke liye
+        const stepX = width / segmentCount;
+
+        // Wave ka path (rasta) calculate karna
+        for (let s = 0; s <= segmentCount; s++) {
+          const px = s * stepX;
+          
+          // Maths wave calculation (Math.sin + Math.cos)
+          let wave =
+            Math.sin(px * t.frequency + t.phase) * t.amplitude +
+            Math.cos(px * t.frequency * 0.7 - t.phase * 0.5) * (t.amplitude * 0.4);
+
+          // Mouse Interactive Force (Mouse dekh kar wave ka darna)
+          if (mouse.active) {
+            const mdx = px - mouse.x;
+            const mdy = baseY + wave - mouse.y;
+            const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+            if (mDist < 220) {
+              const force = (1 - mDist / 220) * 45; // 220px ke andar aane par push force
+              wave += mdy > 0 ? force : -force;
+            }
+          }
+
+          points.push({ x: px, y: baseY + wave });
+        }
+
+        // Pure Developer Trick: Wave points ko aapas mein Curve ke sath jodna
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let p = 1; p < points.length - 1; p++) {
+          const xc = (points[p].x + points[p + 1].x) / 2;
+          const yc = (points[p].y + points[p + 1].y) / 2;
+          ctx.quadraticCurveTo(points[p].x, points[p].y, xc, yc); // Smooth Bezier Curve
+        }
+        ctx.strokeStyle = `${t.color}${t.alpha})`;
+        ctx.lineWidth = t.thickness;
+        ctx.stroke();
+
+        // Wave ke upar travel karne wala Data Pulse bead
+        const pulseIndex = Math.floor(t.pulsePos * (points.length - 1));
+        const pulsePt = points[pulseIndex];
+        if (pulsePt) {
+          ctx.beginPath();
+          ctx.arc(pulsePt.x, pulsePt.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = `${t.color}1)`;
+          ctx.fill();
+        }
+      });
+
 ```
-4. Part C: Global Time (let time = 0;)
-let time = 0; animation engine ka Clock / Heartbeat Counter hai.
-
-Render loop jab har millisecond chalega, toh time += 0.01 hoga. Pure trigonometry/physics engine (Math.sin(x + time)) ko smooth aage badhane ke liye yeh time variable use hota hai.
-### snippet 4 Render engine
-- ** Yeh calculation har frame par baar baar (60 FPS par per second 60 dafa) multiply aur run hoti hai. Ek dafa nahi hoti, isi waja se smoothing aati hai.
-- **Loop Execution:** Animation loop (requestAnimationFrame) har second 60 times chalta hai, isliye yeh line har millisecond baad naye gap par calculate hoti hai.
-- **Dynamic Distance:** Formula (targetX - mouse.x) dono locations ke darmian ka remaining distance (baqi fasla) nikalta hai.
-- **$10\%$ Step:** Multiplying by 0.1 ka matlab hai ke har frame par bacha hua fasla $10\%$ kam hota hai ($90\% \rightarrow 81\% \rightarrow 72.9\% \dots$).
-- **Fluid Easing:** Shuru me gap bada hota hai toh speed tez hoti hai, target ke qareeb aate hi gap chota hota hai toh movement aaste ho kar smooth stop leti hai.
