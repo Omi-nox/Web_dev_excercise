@@ -5,14 +5,15 @@ import { MdOutlineWorkOutline } from 'react-icons/md'; // Internship/Status Icon
 import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import { BsCloudCheck } from 'react-icons/bs'
-
+import Practise_animate from './practise_animate'
 function Contact() {
   // Formspree setup bilkul sahi hai aapki ID ke sath
   const [state, handleSubmit] = useForm("xnjworbg")
 
   return (
-    <section id="contact" className="min-h-screen bg-[#050505] flex items-center justify-center px-6 py-20">
-      <div className="max-w-4xl w-full flex flex-col gap-12">
+    <section id="contact" className="min-h-screen bg-[#050505] flex items-center justify-center px-6 py-20 z-10 relative">
+        <Practise_animate />
+      <div className="max-w-4xl w-full flex flex-col gap-12 ">
 
         {/* Header */}
         <div className="text-center">
@@ -60,7 +61,7 @@ function Contact() {
                 <p className="text-[#64748b] text-sm mt-2">Thank you,Your message has been routed directly to my inbox</p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <form onSubmit={handleSubmit} className="form flex flex-col gap-4">
                 <div>
                   <input
                     type="text"

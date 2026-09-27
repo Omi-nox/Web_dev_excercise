@@ -10,6 +10,7 @@ import { LuCoffee } from 'react-icons/lu';
 import Privacy from './Privacy'
 import Terms from './Terms_Con'
 import { Link } from 'react-router-dom';
+import Practise_animate from './practise_animate'
 
 const socials = [
   { icon: <FaGithub />, href: "https://github.com/Omi-Nox", label: "GitHub", color: "hover:text-[#f1f5f9]" },
@@ -29,7 +30,7 @@ const footerLinks = [
 function Footer() {
   return (
     <footer className="bg-[#050505] border-t border-[#1f2937] relative overflow-hidden">
-      
+      <Practise_animate />
       {/* Background Glow - More dramatic */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-20 -left-20 w-72 h-72 bg-[#6366f1]/10 rounded-full blur-[120px]"></div>
@@ -38,10 +39,10 @@ function Footer() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-16 relative z-10">
-        
+
         {/* Main Grid - 3 columns on desktop */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
-          
+
           {/* Column 1 - Brand + Description */}
           <div className="flex flex-col gap-4">
             <span className="text-2xl md:text-3xl font-bold text-[#6366f1] inline-block">
@@ -119,27 +120,27 @@ function Footer() {
           <p className="text-[#64748b] text-xs text-center md:text-sm">
             © {new Date().getFullYear()} Umar Asghar. All rights reserved.
           </p>
-        {/*  Sirf Link components - Router App.jsx mein hai */}
+          {/*  Sirf Link components - Router App.jsx mein hai */}
           <div className="flex items-center gap-6">
             <Link to="/privacy" className="text-[#64748b] text-xs hover:text-[#6366f1] transition-colors cursor-pointer font-bold">
               Privacy Policy
             </Link>
             {/* <FaCoffee size={25} color="#6F4E37" />  */}
-            
-      
+
+
             <span className="w-px h-4 bg-[#1f2937]"></span>
-            <LuCoffee size={25} color="#d4a373" /> 
+            <LuCoffee size={25} color="#d4a373" />
             <Link to="/terms" className="text-[#64748b] text-xs hover:text-[#6366f1] transition-colors cursor-pointer font-bold">
               Terms of Service
             </Link>
           </div>
-          
+
           <p className="text-[#64748b] text-xs flex items-center gap-1">
-            Built with 
-            
+            Built with
+
             <span className="text-red-500 animate-pulse ">
               <FaRegHeart size={25} color="red" />
-              </span> using React &amp; Tailwind CSS
+            </span> using React
           </p>
         </div>
 

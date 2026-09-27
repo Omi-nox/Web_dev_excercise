@@ -1,4 +1,5 @@
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa'
+import Practise_animate from './practise_animate'
 
 const projects = [
   {
@@ -11,13 +12,13 @@ const projects = [
     image: "/l8.jpg"   // 👈 YEH DEKHO! I4.png (capital I)
   },
   {
-    title: "Expense Tracker App",
-    desc: "Real-time A GUI APP that tracks expenses and provides insights into spending patterns and giving good visualizations.",
-    tech: ["Python", "tkinter lib"],
-    live: "#",
-    code: "https://github.com/Omi-nox/My_PY_Projects/tree/main/Gui_Projects/Project8_tkinter",
+    title: "End-to-End AI Diabetes Prediction Pipeline",
+    desc: "Built a machine learning system using Random Forest Classifier & GridSearchCV to detect diabetes risk with scaled feature pipelines.",
+    tech: ["Python", "Scikit-Learn", "Pandas", "Numpy","joblib"],
+    live: "https://www.kaggle.com/code/umarkhn/notebookde7dd0ce4d",
+    code: "https://github.com/Omi-nox/Ai_Learning_Jour/tree/main/Phase2_Machine_Learning/Diabetes_Prediction_System",
     color: "from-[#06b6d4] to-[#6366f1]",
-    image: "/l10.png"
+    image: "/db.jpg"
   },
   {
     title: "Quiz Exercise",
@@ -32,7 +33,7 @@ const projects = [
     title: "ML Rep Counter",
     desc: "Machine learning model workout Rep Counter  that detect body by 'pose_world_landmarks' .",
     tech: ["Python", "OpenCV", "MediaPipe"],
-    live: "#",
+    live: "https://github.com/Omi-nox/My_PY_Projects/tree/main/Intermediate_Advance/Object_detection_CV_projects/Project15_Rep_Counter",
     code: "https://github.com/Omi-nox/My_PY_Projects/tree/main/Intermediate_Advance/Object_detection_CV_projects/Project15_Rep_Counter",
     color: "from-[#a855f7] to-[#06b6d4]",
     image: "/f1.png"   // 👈 I12.png
@@ -41,8 +42,9 @@ const projects = [
 
 function Projects() {
   return (
-    <section id="projects" className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center px-6 py-20">
-      <div className="max-w-5xl w-full flex flex-col gap-15">
+    <section id="projects" className="min-h-screen bg-[#0a0a0a] relative z-10 flex flex-col items-center justify-center px-6 py-20 overflow-hidden">
+      <Practise_animate />
+      <div className="max-w-5xl w-full flex flex-col gap-15 z-10">
 
         {/* Header */}
         <div className="text-center">

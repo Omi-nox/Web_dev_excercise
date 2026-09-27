@@ -1,5 +1,6 @@
 import { FaPython, FaReact, FaNodeJs, FaGitAlt, FaHtml5, FaStar, FaBrain, FaGlobe, FaTerminal } from 'react-icons/fa'
 import { SiTailwindcss, SiMongodb, SiJavascript } from 'react-icons/si'
+import Practise_animate from './practise_animate'
 
 // 1. Services Data (Real Icons ke sath)
 const services = [
@@ -34,8 +35,10 @@ const skills = [
 
 function Skills() {
   return (
-    <section id="skills" className="min-h-screen bg-[#050505] flex flex-col items-center justify-center px-6 py-20">
-      <div className="max-w-6xl w-full flex flex-col gap-16">
+    <section id="skills" className="min-h-screen bg-[#050505] relative z-10 flex flex-col items-center justify-center px-6 py-20 overflow-hidden">
+      <Practise_animate />
+      <div className="max-w-6xl w-full flex flex-col gap-16 z-10">
+      
 
         {/* Header */}
         <div className="text-center">

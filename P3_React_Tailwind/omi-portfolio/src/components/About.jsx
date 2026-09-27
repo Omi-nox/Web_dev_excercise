@@ -1,5 +1,7 @@
 import React from "react";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import Practise_animate from "./practise_animate";
+
 
 function About() {
   const x = useMotionValue(0);
@@ -25,6 +27,7 @@ function About() {
 
   return (
     <section id="about" className="min-h-screen bg-[#0a0a0a]/90 relative z-10 flex items-center justify-center px-4 sm:px-6 py-16 sm:py-20 overflow-hidden">
+       <Practise_animate/>
       <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-center gap-6 md:gap-20 lg:gap-25 z-10">
         
         {/* ===== PHOTO: INTERACTIVE STICKY WAVY DRAGGABLE 3D CARD ===== */}
@@ -91,9 +94,10 @@ function About() {
           </h2>
           
           <p className="text-[#94a3b8] text-sm sm:text-base leading-relaxed">
-            I'm Umar Asghar, an AI Engineering student at FUUAST, Islamabad. 
+            I'm Umar Asghar, Bachelor of Artificial Intelligence(AI) student from Islamabad, Pakistan. 
             Self-driven and hungry to build — I started from zero and taught myself 
-            Python, Machine Learning, and MERN  Stack  Development through pure consistency. I am Self-Learner.
+            Python, Machine Learning, and MERN  Stack  Development through pure consistency. I am Self-Learner. Hands on 
+            experince on Python to develop AI system models and automation scripts.
           </p>
           
           <p className="text-[#94a3b8] text-sm sm:text-base leading-relaxed">

@@ -66,7 +66,7 @@ function Hero() {
 
         {/* Bio */}
         <p className="text-[#94a3b8] max-w-2xl text-base leading-relaxed">
-          Building intelligent web applications and AI products that solve real problems.
+          Building intelligent AI products and AI integrated web applications that solve real problems.
           From AI Machine learning models to full stack deployments.
         </p>
 
@@ -87,4 +87,4 @@ function Hero() {
   );
 }
 
-export default Hero;
+export default Hero;
