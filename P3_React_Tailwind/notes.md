@@ -26,7 +26,51 @@ cd my-app
 npm install
 npm run dev
 ```
+```
+# 1. Naya React project create karein
+npm create vite@latest my-app -- --template react
+cd my-app
+
+# 2. Packages install karein (Tailwind CSS v4 + React Icons + React Router + Formspree)
+npm install
+npm install tailwindcss @tailwindcss/vite
+npm install react-icons react-router-dom @formspree/react
+```
+**then go to react concept 5**
 This gives you a live React app running at localhost:5173.
+## Global index css
+```
+@import "tailwindcss";
+
+
+/* Reset only for elements that need it */
+html, body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Remove default list styles globally */
+ul, ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Remove default button styles */
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Consistent box-sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+} 
+```
 
 Now let's clean it up and understand the structure. Open your my-app folder in VS Code. You'll see this:
 
