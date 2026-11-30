@@ -625,4 +625,3 @@ dena.
    4. setIsDesktop(...) us true/false ko state mein daal deta hai, jisse {isDesktop && (<><Anime1/><Anime2/></>)} decide karta hai ke animations render hon ya nahi.
 
 # THE END --
-![](https://co23.nevseoboi.com.ua/sexy-girls/375/37532/1697924499-10-20230605-948270.jpg)
